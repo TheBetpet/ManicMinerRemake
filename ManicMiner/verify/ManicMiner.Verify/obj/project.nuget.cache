@@ -1,11 +1,13 @@
 {
   "version": 2,
-  "dgSpecHash": "s2IKP5Ogh4Y=",
+  "dgSpecHash": "6WEPRxkoAjg=",
   "success": true,
-  "projectFilePath": "/home/sgodrich/RiderProjects/Manic Miner/ManicMiner/verify/ManicMiner.Verify/ManicMiner.Verify.csproj",
+  "projectFilePath": "C:\\Users\\sgodrich\\RiderProjects\\ManicMinerRemake\\ManicMiner\\verify\\ManicMiner.Verify\\ManicMiner.Verify.csproj",
   "expectedPackageFiles": [
-    "/home/sgodrich/.nuget/packages/microsoft.aspnetcore.app.ref/8.0.31/microsoft.aspnetcore.app.ref.8.0.31.nupkg.sha512",
-    "/home/sgodrich/.nuget/packages/microsoft.netcore.app.host.linux-x64/8.0.31/microsoft.netcore.app.host.linux-x64.8.0.31.nupkg.sha512"
+    "C:\\Users\\sgodrich\\.nuget\\packages\\microsoft.netcore.app.ref\\8.0.34\\microsoft.netcore.app.ref.8.0.34.nupkg.sha512",
+    "C:\\Users\\sgodrich\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\8.0.34\\microsoft.windowsdesktop.app.ref.8.0.34.nupkg.sha512",
+    "C:\\Users\\sgodrich\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\8.0.34\\microsoft.aspnetcore.app.ref.8.0.34.nupkg.sha512",
+    "C:\\Users\\sgodrich\\.nuget\\packages\\microsoft.netcore.app.host.win-x64\\8.0.34\\microsoft.netcore.app.host.win-x64.8.0.34.nupkg.sha512"
   ],
   "logs": []
 }

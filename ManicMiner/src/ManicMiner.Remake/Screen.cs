@@ -1,132 +1,136 @@
-using ManicMiner.Core;
+using ManicMiner.Shared;
 
 namespace ManicMiner.Remake;
 
-/// <summary>
-/// The 16K CPC mode 1 video memory (four 2-bit pixels per byte, interleaved rows). Addresses are CPC video
-/// addresses (0xC000..0xFFFF). The game draws sprites by XOR, and reads the pixels back for collision
-/// detection, so the exact memory layout is part of its behaviour.
-/// </summary>
+/// <summary>Indexed-colour canvas used for drawing and collision detection.</summary>
 public sealed class Screen
 {
-    public const int Base = 0xC000;
     public const int Width = Cpc.Width, Height = Cpc.Height;
-    public readonly byte[] Mem = new byte[0x4000];
+    readonly byte[] _pixels = new byte[Width * Height];
     readonly byte[] _font;
+
+    public ReadOnlySpan<byte> Pixels => _pixels;
 
     public Screen(byte[] font) { _font = font; }
 
-    public byte this[int addr]
+    static int PixelIndex(int xByte, int y)
     {
-        get => Mem[addr & 0x3FFF];
-        set => Mem[addr & 0x3FFF] = value;
+        int rows = Math.DivRem(xByte, Width / 4, out int x);
+        if (x < 0) { x += Width / 4; rows--; }
+        y += rows * 8;
+        return (uint)y < Height ? y * Width + x * 4 : -1;
     }
 
-    public void Clear() => Array.Clear(Mem);
+    public byte GetByte(int xByte, int y)
+    {
+        int index = PixelIndex(xByte, y), result = 0;
+        if (index < 0) return 0;
+        for (int p = 0; p < 4; p++)
+        {
+            int colour = _pixels[index + p];
+            result |= (colour & 1) << (7 - p);
+            result |= ((colour >> 1) & 1) << (3 - p);
+        }
+        return (byte)result;
+    }
 
-    /// <summary>Video address of the first byte of pixel row y.</summary>
-    public static int RowAddr(int y) => Base + (y >> 3) * 64 + (y & 7) * 0x800;
+    public void SetByte(int xByte, int y, int value)
+    {
+        int index = PixelIndex(xByte, y);
+        if (index < 0) return;
+        for (int p = 0; p < 4; p++)
+            _pixels[index + p] = (byte)(((value >> (7 - p)) & 1) | (((value >> (3 - p)) & 1) << 1));
+    }
 
-    /// <summary>
-    /// Row-address table lookup used by the sprite routines: entries 0..127 are pixel rows 0..127 and the
-    /// entries after them continue at pixel row 152 (the HUD), so sprites that overhang the cavern spill there.
-    /// </summary>
-    public static int TableRow(int i) => RowAddr(i < 128 ? i : i + 24);
+    public void Clear() => Array.Clear(_pixels);
 
-    /// <summary>Video address of pixel (x byte, y).</summary>
-    public static int At(int xByte, int y) => RowAddr(y) + xByte;
-
-    /// <summary>Draw characters (each 8 rows x 2 bytes, 4 pixels per byte) at a video address; <paramref name="xor"/> inverts them.</summary>
-    public void Text(ReadOnlySpan<byte> chars, int addr, int xor)
+    public void TextAt(ReadOnlySpan<byte> chars, int xByte, int y, int xor)
     {
         foreach (byte ch in chars)
         {
-            int a = addr;
             for (int row = 0; row < 8; row++)
             {
-                int g = _font[ch * 8 + row];
-                this[a] = (byte)(((g >> 4) * 0x11) ^ xor);
-                this[a + 1] = (byte)(((g & 15) * 0x11) ^ xor);
-                a += 0x800;
-                if (a > 0xFFFF) a = (((a & 0xFFFF) | 0xC000) + 0x40) & 0xFFFF;   // into the next character row
+                int glyph = _font[ch * 8 + row];
+                SetByte(xByte, y + row, ((glyph >> 4) * 0x11) ^ xor);
+                SetByte(xByte + 1, y + row, ((glyph & 15) * 0x11) ^ xor);
             }
-            addr += 2;
+            xByte += 2;
         }
     }
 
-    /// <summary>Blit an 8x8 tile (16 bytes) at a video address.</summary>
-    public void Tile(ReadOnlySpan<byte> gfx, int addr)
+    public void TileAt(ReadOnlySpan<byte> gfx, int xByte, int y)
     {
-        for (int r = 0; r < 8; r++)
+        for (int row = 0; row < 8; row++)
         {
-            this[addr] = gfx[r * 2];
-            this[addr + 1] = gfx[r * 2 + 1];
-            addr += 0x800;
+            SetByte(xByte, y + row, gfx[row * 2]);
+            SetByte(xByte + 1, y + row, gfx[row * 2 + 1]);
         }
     }
 
-    /// <summary>Fill the 8 pixel rows of one byte column with a value.</summary>
-    public void Column(int addr, int value)
+    public void ColumnAt(int xByte, int y, int value)
     {
-        for (int i = 0; i < 8; i++) { this[addr] = (byte)value; addr += 0x800; }
+        for (int row = 0; row < 8; row++) SetByte(xByte, y + row, value);
     }
 
-    /// <summary>Copy a 16 row x 4 byte block to (xByte, y).</summary>
+    static int SpriteRow(int row) => row < 128 ? row : row + 24;
+
     public void Block(ReadOnlySpan<byte> gfx, int xByte, int y)
     {
-        for (int r = 0; r < 16; r++)
-        {
-            int a = TableRow(y + r) | xByte;
-            for (int k = 0; k < 4; k++) this[a + k] = gfx[r * 4 + k];
-        }
+        for (int row = 0; row < 16; row++)
+            for (int x = 0; x < 4; x++)
+                SetByte(xByte + x, SpriteRow(y + row), gfx[row * 4 + x]);
     }
 
-    /// <summary>XOR a masked 16x16 sprite (4 bytes per row) at (xByte, y). Returns true if it touched pen-3 pixels.</summary>
     public bool Xor(ReadOnlySpan<byte> gfx, int xByte, int y, int mask, bool detect)
     {
         bool hit = false;
         y &= 0x7F;
-        for (int r = 0; r < 16; r++)
+        for (int row = 0; row < 16; row++)
         {
-            int row = TableRow(y + r);
-            int a = (row & 0xFF00) | ((row & 0xFF) | xByte);
-            for (int k = 0; k < 4; k++, a++)
+            int screenY = SpriteRow(y + row);
+            for (int x = 0; x < 4; x++)
             {
-                int s = gfx[r * 4 + k];
-                if (detect && (s & this[a]) != 0)
+                int index = PixelIndex(xByte + x, screenY);
+                if (index < 0) continue;
+                byte sprite = gfx[row * 4 + x];
+                byte colourMask = unchecked((byte)mask);
+                // Collision checks overlap and pen-three presence across the same four-pixel group.
+                bool overlap = false, solid = false;
+                for (int p = 0; p < 4; p++)
                 {
-                    int px = this[a];
-                    if (((px >> 4) * 0x11 & (px & 15) * 0x11) != 0) hit = true;
+                    int old = _pixels[index + p];
+                    int colour = Cpc.Pixel(sprite, p);
+                    overlap |= (colour & old) != 0;
+                    solid |= old == 3;
+                    _pixels[index + p] = (byte)(old ^ (colour & Cpc.Pixel(colourMask, p)));
                 }
-                this[a] = (byte)((s & mask) ^ this[a]);
+                if (detect && overlap && solid) hit = true;
             }
         }
         return hit;
     }
 
-    /// <summary>XOR an 8x8 tile-sized image (an item) at a video address.</summary>
-    public void XorTile(ReadOnlySpan<byte> gfx, int addr, int mask)
+    public void XorTileAt(ReadOnlySpan<byte> gfx, int xByte, int y, int mask)
     {
-        for (int r = 0; r < 8; r++)
-        {
-            this[addr] = (byte)((gfx[r * 2] & mask) ^ this[addr]);
-            this[addr + 1] = (byte)((gfx[r * 2 + 1] & mask) ^ this[addr + 1]);
-            addr += 0x800;
-        }
+        for (int row = 0; row < 8; row++)
+            for (int x = 0; x < 2; x++)
+            {
+                int index = PixelIndex(xByte + x, y + row);
+                if (index < 0) continue;
+                byte colour = unchecked((byte)(gfx[row * 2 + x] & mask));
+                for (int p = 0; p < 4; p++) _pixels[index + p] ^= (byte)Cpc.Pixel(colour, p);
+            }
     }
 
-    /// <summary>Convert to ARGB (Width x Height). Rows below the cavern use the HUD palette.</summary>
     public void Render(uint[] argb, int[] gamePens, int[] hudPens)
     {
         for (int y = 0; y < Height; y++)
         {
-            var pal = y < 128 ? gamePens : hudPens;
-            int a = RowAddr(y) - Base;
-            for (int bx = 0; bx < 64; bx++)
+            var palette = y < 128 ? gamePens : hudPens;
+            for (int x = 0; x < Width; x++)
             {
-                byte b = Mem[a + bx];
-                for (int p = 0; p < 4; p++)
-                    argb[y * Width + bx * 4 + p] = 0xFF000000u | Cpc.Hw[pal[Cpc.Pixel(b, p)] & 31];
+                int index = y * Width + x;
+                argb[index] = 0xFF000000u | Cpc.Hw[palette[_pixels[index]] & 31];
             }
         }
     }

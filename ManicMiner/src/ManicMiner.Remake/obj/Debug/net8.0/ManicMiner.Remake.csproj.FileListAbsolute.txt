@@ -14,3 +14,19 @@
 /home/sgodrich/RiderProjects/Manic Miner/ManicMiner/src/ManicMiner.Remake/obj/Debug/net8.0/ManicMiner.Remake.pdb
 /home/sgodrich/RiderProjects/Manic Miner/ManicMiner/src/ManicMiner.Remake/obj/Debug/net8.0/ref/ManicMiner.Remake.dll
 /home/sgodrich/RiderProjects/Manic Miner/ManicMiner/src/ManicMiner.Remake/obj/Debug/net8.0/ManicMiner.Remake.sourcelink.json
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\bin\Debug\net8.0\ManicMiner.Remake.deps.json
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\bin\Debug\net8.0\ManicMiner.Remake.dll
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\bin\Debug\net8.0\ManicMiner.Remake.pdb
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\obj\Debug\net8.0\ManicMiner.Remake.csproj.AssemblyReference.cache
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\obj\Debug\net8.0\ManicMiner.Remake.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\obj\Debug\net8.0\ManicMiner.Remake.AssemblyInfoInputs.cache
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\obj\Debug\net8.0\ManicMiner.Remake.AssemblyInfo.cs
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\obj\Debug\net8.0\ManicMiner.Remake.csproj.CoreCompileInputs.cache
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\obj\Debug\net8.0\ManicMiner.Remake.sourcelink.json
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\obj\Debug\net8.0\ManicMin.17E385DB.Up2Date
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\obj\Debug\net8.0\ManicMiner.Remake.dll
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\obj\Debug\net8.0\refint\ManicMiner.Remake.dll
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\obj\Debug\net8.0\ManicMiner.Remake.pdb
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\obj\Debug\net8.0\ref\ManicMiner.Remake.dll
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\bin\Debug\net8.0\ManicMiner.Shared.dll
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Remake\bin\Debug\net8.0\ManicMiner.Shared.pdb

@@ -9,10 +9,10 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*" />
-    <ProjectReference Include="..\ManicMiner.Core\ManicMiner.Core.csproj" />
+    <ProjectReference Include="..\ManicMiner.Shared\ManicMiner.Shared.csproj" />
     <ProjectReference Include="..\ManicMiner.Remake\ManicMiner.Remake.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="..\..\Assets\*.bin;..\..\Assets\levels.json" Link="Assets\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\Assets\font.bin;..\..\Assets\tiles.bin;..\..\Assets\sprites.bin;..\..\Assets\title-sprites.bin;..\..\Assets\levels.json;..\..\Assets\music.json;..\..\Assets\visuals.json" Link="Assets\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

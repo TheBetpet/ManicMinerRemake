@@ -1,4 +1,4 @@
-using ManicMiner.Core;
+using ManicMiner.Shared;
 using ManicMiner.Remake;
 using Xunit;
 
@@ -57,6 +57,24 @@ public class DataTests
     public void FontHasEightBytesPerCharacter()
     {
         Assert.True(TestAssets.Data.Font.Length >= 256 * 8);
+    }
+
+    [Fact]
+    public void IncompleteGraphicsFailWhenLoading()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), $"manic-miner-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(folder);
+        try
+        {
+            foreach (string file in new[] { "tiles.bin", "sprites.bin", "title-sprites.bin" })
+                File.Copy(Path.Combine(TestAssets.Folder, file), Path.Combine(folder, file));
+            File.WriteAllBytes(Path.Combine(folder, "font.bin"), Array.Empty<byte>());
+            Assert.Throws<InvalidDataException>(() => GameData.Load(folder));
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     [Fact]

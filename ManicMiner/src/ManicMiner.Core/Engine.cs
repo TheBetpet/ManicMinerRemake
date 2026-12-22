@@ -139,7 +139,7 @@ public sealed partial class Engine : IDisposable
         for (int y = 0; y < Cpc.Height; y++)
         {
             var pal = y < 128 ? game : hud;
-            int a = Cpc.ScreenAddr(y);
+            int a = ReferenceScreen.RowAddress(y);
             for (int bx = 0; bx < 64; bx++)
             {
                 byte b = M[a + bx];

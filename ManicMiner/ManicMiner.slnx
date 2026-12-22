@@ -1,6 +1,6 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/ManicMiner.Core/ManicMiner.Core.csproj" />
+    <Project Path="src/ManicMiner.Shared/ManicMiner.Shared.csproj" />
     <Project Path="src/ManicMiner.Remake/ManicMiner.Remake.csproj" />
     <Project Path="src/ManicMiner.Game/ManicMiner.Game.csproj" />
     <Project Path="src/ManicMiner.Editor/ManicMiner.Editor.csproj" />

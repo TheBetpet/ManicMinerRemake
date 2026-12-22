@@ -7,14 +7,30 @@
   "targets": {
     ".NETCoreApp,Version=v8.0": {
       "ManicMiner.Core/1.0.0": {
+        "dependencies": {
+          "ManicMiner.Shared": "1.0.0"
+        },
         "runtime": {
           "ManicMiner.Core.dll": {}
+        }
+      },
+      "ManicMiner.Shared/1.0.0": {
+        "runtime": {
+          "ManicMiner.Shared.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       }
     }
   },
   "libraries": {
     "ManicMiner.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "ManicMiner.Shared/1.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

@@ -10,3 +10,19 @@
 /home/sgodrich/RiderProjects/Manic Miner/ManicMiner/src/ManicMiner.Core/obj/Debug/net8.0/ManicMiner.Core.pdb
 /home/sgodrich/RiderProjects/Manic Miner/ManicMiner/src/ManicMiner.Core/obj/Debug/net8.0/ref/ManicMiner.Core.dll
 /home/sgodrich/RiderProjects/Manic Miner/ManicMiner/src/ManicMiner.Core/obj/Debug/net8.0/ManicMiner.Core.sourcelink.json
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\bin\Debug\net8.0\ManicMiner.Core.deps.json
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\bin\Debug\net8.0\ManicMiner.Core.dll
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\bin\Debug\net8.0\ManicMiner.Core.pdb
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\obj\Debug\net8.0\ManicMiner.Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\obj\Debug\net8.0\ManicMiner.Core.AssemblyInfoInputs.cache
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\obj\Debug\net8.0\ManicMiner.Core.AssemblyInfo.cs
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\obj\Debug\net8.0\ManicMiner.Core.csproj.CoreCompileInputs.cache
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\obj\Debug\net8.0\ManicMiner.Core.sourcelink.json
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\obj\Debug\net8.0\ManicMiner.Core.dll
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\obj\Debug\net8.0\refint\ManicMiner.Core.dll
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\obj\Debug\net8.0\ManicMiner.Core.pdb
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\obj\Debug\net8.0\ref\ManicMiner.Core.dll
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\obj\Debug\net8.0\ManicMin.FAD68FD6.Up2Date
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\bin\Debug\net8.0\ManicMiner.Shared.dll
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\bin\Debug\net8.0\ManicMiner.Shared.pdb
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\src\ManicMiner.Core\obj\Debug\net8.0\ManicMiner.Core.csproj.AssemblyReference.cache

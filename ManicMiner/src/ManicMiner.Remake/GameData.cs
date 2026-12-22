@@ -1,62 +1,65 @@
-using ManicMiner.Core;
+using ManicMiner.Shared;
 
 namespace ManicMiner.Remake;
 
 /// <summary>
-/// The read-only data the original game kept in RAM: sprites, tiles, tunes, texts and tables, plus the
-/// cavern definitions. It is never modified at run time - all changing state lives in <see cref="MinerGame"/>.
-/// Addresses are those of the original program so they can be traced against the disassembly.
+/// Graphics, visual layouts, music and cavern definitions used by the game.
 /// </summary>
 public sealed class GameData
 {
-    readonly byte[] _rom = new byte[65536];
+    static readonly byte[] EmptySprite = new byte[64];
+    static readonly int[] GuardianFrames =
+    {
+        0, 8, 9, 13, 17, 21, 29, 30, 38, 46, 47, 55, 63, 71, 79, 83,
+        87, 91, 99, 103, 107, 111, 119, 123, 131, 135, 139, 143, 147, 151, 81
+    };
+    byte[] _sprites = Array.Empty<byte>();
+    byte[] _titleArt = Array.Empty<byte>();
     public byte[] Font { get; }
-    /// <summary>The 8x8 tile graphics (16 bytes each), as stored at 0x5386.</summary>
-    public byte[] Tiles { get; private set; } = Array.Empty<byte>();
+    /// <summary>The 8x8 tile graphics (16 bytes each).</summary>
+    public byte[] Tiles { get; }
     public List<LevelData> Levels { get; }
+    internal MusicScore Music { get; }
+    internal VisualData Visuals { get; }
 
-    GameData(byte[] font, List<LevelData> levels) { Font = font; Levels = levels; }
+    GameData(byte[] font, byte[] tiles, List<LevelData> levels, MusicScore music, VisualData visuals)
+    {
+        Font = font; Tiles = tiles; Levels = levels; Music = music; Visuals = visuals;
+    }
 
     public static GameData Load(string dir)
     {
         byte[] F(string n) => File.ReadAllBytes(Path.Combine(dir, n));
-        var d = new GameData(F("font.bin"), LevelData.LoadOriginal(Path.Combine(dir, "levels.json")));
-        void Put(int at, byte[] b) => Array.Copy(b, 0, d._rom, at, b.Length);
-        Put(0x0100, F("sprites.bin"));
-        Put(0x5200, F("tables_5200.bin"));
-        d.Tiles = F("tiles.bin");
-        Put(0x5386, d.Tiles);
-        Put(0x6704, F("data_6704.bin"));
-        Put(0x80D1, F("data_80D1.bin"));
-        Put(0xA000, F("data_A000.bin"));
+        byte[] font = F("font.bin");
+        byte[] tiles = F("tiles.bin");
+        byte[] sprites = F("sprites.bin");
+        byte[] titleArt = F("title-sprites.bin");
+        if (font.Length < 256 * 8 || tiles.Length == 0 || tiles.Length % 16 != 0 ||
+            sprites.Length < 188 * 64 || titleArt.Length < 20 * 64)
+            throw new InvalidDataException($"Graphics assets are incomplete or malformed: {dir}");
+        var d = new GameData(font, tiles, LevelData.LoadOriginal(Path.Combine(dir, "levels.json")),
+            MusicScore.Load(Path.Combine(dir, "music.json")),
+            VisualData.Load(Path.Combine(dir, "visuals.json"), tiles.Length / 16));
+        d._sprites = sprites;
+        d._titleArt = titleArt;
         return d;
     }
 
-    public byte this[int a] => _rom[a & 0xFFFF];
-    public int Word(int a) => _rom[a & 0xFFFF] | (_rom[(a + 1) & 0xFFFF] << 8);
-    public ReadOnlySpan<byte> Span(int a, int n) => new(_rom, a, n);
-
     // ---- graphics ---------------------------------------------------------------------
     /// <summary>Willy's eight 16x16 frames (1..4 facing right, 5..8 facing left).</summary>
-    public static int WillyFrame(int n) => 0x600 + 0x40 * n;
-    public const int Blank = 0x69FA;            // an all-zero sprite
-    public static int Tile(int n) => 0x5386 + 16 * n;
-    public static int PortalFrame(int n) => 0x2B00 + 0x40 * n;
-    public int GuardianSet(int set) => Word(0x5348 + 2 * set);
-    public int KongFrame => Word(0x5384);
-    public const int Switch1 = 0x5606, Switch2 = 0x5616;     // the Kong switch tiles
-    public const int TitleStrip = 0x2800;                    // 12 pixel rows of the title piano strip
-    public const int FootA = 0x27C0, FootB = 0x06C0, FootC = 0x0C80;   // game-over Foot sprites
-    public const int HudTiles = 0x6718, HudColours = 0x6731, TitleTiles = 0x80D1;
-    public const int ConveyorA = 0x679C, ConveyorB = 0x67A4;
-    public const int ScrollText = 0x6A78, ScrollLength = 0x3A7 + 0x20;
-    public const int GameTune = 0x6938, TitleTune = 0x67FB;
-    public const int SkylabTable = 0x6A45;
-    public const int PaletteCycle = 0x815B;
+    public static int WillyFrame(int n) => 20 + n;
+    public const int Blank = -1;
+    public static int PortalFrame(int n) => 168 + n;
+    public static int GuardianSet(int set) => GuardianFrames[set];
+    public const int KongFrame = 81;
+    public const int Switch1 = 40, Switch2 = 41;
+    public const int FootA = 155, FootB = 23, FootC = 46;
+    public ReadOnlySpan<byte> Sprite(int frame) =>
+        frame == Blank ? EmptySprite : _sprites.AsSpan(frame * 64, 64);
+    public ReadOnlySpan<byte> TileGfx(int tile) => Tiles.AsSpan(tile * 16, 16);
+    public ReadOnlySpan<byte> TitleArt(int frame) => _titleArt.AsSpan(frame * 64, 64);
+    public ReadOnlySpan<byte> TitleStripRow(int row) => _sprites.AsSpan((156 + row) * 64, 64);
 
-    public ReadOnlySpan<byte> Sprite(int addr) => Span(addr, 64);
-    public ReadOnlySpan<byte> TileGfx(int tile) => Span(Tile(tile), 16);
-
-    /// <summary>Pen colours (0..3 as bit patterns) used by guardians: 0x6798 table.</summary>
-    public int GuardianColour(int n) => this[0x6798 + (n & 3)];
+    /// <summary>Pen colours (0..3 as bit patterns) used by guardians.</summary>
+    public static int GuardianColour(int n) => ((n & 1) != 0 ? 0x0F : 0) | ((n & 2) != 0 ? 0xF0 : 0);
 }

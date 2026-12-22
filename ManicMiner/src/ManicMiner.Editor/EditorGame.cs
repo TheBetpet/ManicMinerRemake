@@ -1,4 +1,6 @@
-using ManicMiner.Core;
+using ManicMiner.Shared;
+using ManicMiner.Input;
+using ManicMiner.Audio;
 using ManicMiner.Remake;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
@@ -187,7 +189,7 @@ public sealed class EditorGame : Microsoft.Xna.Framework.Game
                 if (left) { L.WillyX = Math.Clamp((px - 4) / 2, 0, 120); L.WillyY = Math.Clamp(py - 8, 0, 112); Touch(); }
                 break;
             case Mode.Portal:
-                if (left) { L.PortalX = Math.Clamp((px - 8) / 2, 0, 120); L.PortalY = Math.Clamp(py - 8, 0, 112); Touch(); }
+                if (left) { L.PortalX = Math.Clamp((px - 8) / 2, 0, 120); L.PortalPixelY = py - 8; Touch(); }
                 break;
             case Mode.Guardians:
                 if (Click)
@@ -407,7 +409,12 @@ public sealed class EditorGame : Microsoft.Xna.Framework.Game
         _play = new MinerGame(_assets) { TestLevel = L.Clone() };
         _play.Start();
         try { _audio = new DynamicSoundEffectInstance(AudioRate, AudioChannels.Mono); _audio.Play(); _play.Sound.CaptureRate = AudioRate; }
-        catch (Exception) { _audio = null; }
+        catch (Exception ex)
+        {
+            _audio?.Dispose();
+            _audio = null;
+            _status = $"Audio unavailable: {ex.Message}";
+        }
         TargetElapsedTime = TimeSpan.FromSeconds(1.0 / 60);
         IsMouseVisible = false;
     }
@@ -421,17 +428,12 @@ public sealed class EditorGame : Microsoft.Xna.Framework.Game
 
     void UpdatePlay()
     {
-        CpcKeyboard.Fill(_ks, _play!.KeyMatrix);
+        _play!.Controls = GameKeyboard.Read(_ks);
         _play.EscKey = _ks.IsKeyDown(Keys.Escape);
         if (_play.TestPlayEnded || !_play.Running || Pressed(Keys.F5)) { StopPlay(); return; }
-        _play.LatchKeys();
+        _play.LatchControls();
         _play.Advance(MinerGame.TicksPerSecond / 60);
-        if (_audio != null && _audio.PendingBufferCount < 4)
-        {
-            _play.Sound.Render(_samples, _samples.Length, AudioRate);
-            Buffer.BlockCopy(_samples, 0, _bytes, 0, _bytes.Length);
-            _audio.SubmitBuffer(_bytes);
-        }
+        if (_audio != null) GameAudio.Update(_audio, _play, _samples, _bytes, AudioRate);
     }
 
     // ---------------------------------------------------------------- drawing
@@ -521,7 +523,7 @@ public sealed class EditorGame : Microsoft.Xna.Framework.Game
             }
         }
         Box(L.WillyX * 2, L.WillyY, 8, 16, _mode == Mode.Willy ? Color.Yellow : Color.Cyan);
-        Box(L.PortalX * 2, L.PortalY, 16, 16, _mode == Mode.Portal ? Color.Yellow : Color.Magenta);
+        Box(L.PortalX * 2, L.PortalPixelY, 16, 16, _mode == Mode.Portal ? Color.Yellow : Color.Magenta);
         if (_mode == Mode.Tiles && MouseInMap(out int mx, out int my))
             Box(mx / 8 * 8, my / 8 * 8, 8, 8, Color.Yellow);
 

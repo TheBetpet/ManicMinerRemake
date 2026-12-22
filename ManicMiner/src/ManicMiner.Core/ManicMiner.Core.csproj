@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\ManicMiner.Shared\ManicMiner.Shared.csproj" />
+  </ItemGroup>
+
 </Project>

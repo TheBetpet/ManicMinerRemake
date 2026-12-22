@@ -1,124 +1,118 @@
 using System.Text;
+using ManicMiner.Shared;
 
 namespace ManicMiner.Remake;
 
 // Title screen, attract mode, HUD backdrop and the game-over sequence.
 public sealed partial class MinerGame
 {
-    const int HudBarAddr = 0xC400, HudRows2 = 0xC480, HudRows3 = 0xC4C0;
+    const int HudTop = 128, HudBackdrop = 144, PianoRow = 152;
     static readonly byte[] GameOverText = Encoding.ASCII.GetBytes("GAME      OVER");
 
-    int _pianoA, _pianoB;           // 677E / 6780: video addresses of the lit piano keys
-    int _dance = 1;                 // 6794 reused as the title Willy's animation counter
-    int _cycleStep, _cycleIndex;    // 8177 / 8176: title colour cycling
+    int _pianoA = -1, _pianoB = -1;
+    int _dance = 1;                 // title Willy's animation counter
+    int _cycleStep, _cycleIndex;    // title colour cycling
 
-    /// <summary>7DE8: fill the 8 pixel rows of one byte column, then step to the next column.</summary>
-    void FillColumn(ref int addr, int value) { Screen.Column(addr, value); addr++; }
+    /// <summary>fill the 8 pixel rows of one byte column, then step to the next column.</summary>
+    void FillColumn(ref int x, int y, int value) { Screen.ColumnAt(x, y, value); x++; }
 
-    /// <summary>7DDB: B pairs of white/grey columns (the piano keyboard).</summary>
-    void PianoClear(int addr, int pairs = 1)
+    /// <summary>B pairs of white/grey columns (the piano keyboard).</summary>
+    void PianoClear(int x, int y, int pairs = 1)
     {
-        for (; pairs > 0; pairs--) { FillColumn(ref addr, 0xFF); FillColumn(ref addr, 0xEE); }
+        for (; pairs > 0; pairs--) { FillColumn(ref x, y, 0xFF); FillColumn(ref x, y, 0xEE); }
     }
 
-    /// <summary>7DBF: the HUD backdrop.</summary>
+    /// <summary>the HUD backdrop.</summary>
     void DrawHudBackground()
     {
         _dance = 1;
-        int hl = HudRows2, p = DataHudColours;
+        int x = 0, p = 0;
+        var colours = Data.Visuals.HudColours;
         for (int b = 0x40; b > 0;)
         {
-            int a = Data[p];
-            if (a == 0) { p = DataHudColours; continue; }
-            FillColumn(ref hl, a); p++; b--;
+            FillColumn(ref x, HudBackdrop, colours[p]);
+            p = (p + 1) % colours.Length;
+            b--;
         }
-        PianoClear(hl, 0x20);
+        PianoClear(x, HudBackdrop, 0x20);
     }
-    const int DataHudColours = GameData.HudColours;
 
-    /// <summary>7E94: blank the display and clear the lower HUD rows.</summary>
+    /// <summary>blank the display and clear the lower HUD rows.</summary>
     void BlankHud()
     {
         ScreenOn = false;
-        int hl = HudRows2;
-        for (int i = 0; i < 0x80; i++) FillColumn(ref hl, 0);
+        int x = 0;
+        for (int i = 0; i < 0x80; i++) FillColumn(ref x, HudBackdrop, 0);
     }
 
-    /// <summary>7FE3: draw a run-length-coded list of tiles.</summary>
-    void DrawTileList(int p, int addr)
+    void DrawTileList(int[] tiles, int x, int y)
     {
-        while (true)
+        foreach (int tile in tiles)
         {
-            int a = Data[p];
-            if (a == 0xFF) return;
-            int b = 1;
-            if ((a & 0x80) == 0) { b = a; p++; }
-            for (; b > 0; b--) { Screen.Tile(Data.TileGfx(Data[p] & 0x7F), addr); addr += 2; }
-            p++;
+            Screen.TileAt(Data.TileGfx(tile), x, y);
+            x += 2;
         }
     }
 
-    /// <summary>8002: the title screen.</summary>
+    /// <summary>the title screen.</summary>
     void DrawTitleScreen()
     {
-        DrawTileList(GameData.TitleTiles, 0xC0E3);
-        Screen.Text(Data.Span(0x8178, 5), 0xC331, 0);     // "press"
-        Screen.Text(Data.Span(0x817D, 5), 0xCB71, 0);     // "ENTER"
-        Screen.Text(Data.Span(0x8182, 2), 0xCBB4, 0);     // "to"
-        Screen.Text(Data.Span(0x8184, 5), 0xCBF1, 0);     // "START"
-        Screen.Text(Data.Span(GameData.ScrollText, 0x20), 0xCD40, 0);
+        DrawTileList(Data.Visuals.TitleTiles, 35, 24);
+        Screen.TextAt("press"u8, 49, 96, 0);
+        Screen.TextAt("ENTER"u8, 49, 105, 0);
+        Screen.TextAt("to"u8, 52, 113, 0);
+        Screen.TextAt("START"u8, 49, 121, 0);
+        Screen.TextAt(Data.Visuals.ScrollGlyphs.AsSpan(0, 0x20), 0, 169, 0);
         for (int i = 0; i < 12; i++)
         {
-            int dst = Screen.RowAddr(4 + i);
-            var strip = Data.Span(GameData.TitleStrip + i * 0x40, 0x40);
-            for (int k = 0; k < 0x40; k++) Screen[dst + k] = strip[k];
+            var strip = Data.TitleStripRow(i);
+            for (int k = 0; k < 0x40; k++) Screen.SetByte(k, 4 + i, strip[k]);
         }
         for (int i = 0; i < 16; i++)      // the 4x4 block logo
-            Screen.Block(Data.Sprite(Data.Word(0x8189 + 2 * i)), 0x2F + 4 * (i & 3), 32 + 16 * (i >> 2));
+            Screen.Block(i == 12 ? Data.Sprite(GameData.Blank) : Data.TitleArt(i < 12 ? i : i - 1),
+                0x2F + 4 * (i & 3), 32 + 16 * (i >> 2));
         for (int i = 0; i < 4; i++)       // the 2x2 block picture
-            Screen.Block(Data.Sprite(Data.Word(0x81A9 + 2 * i)), 4 * (i & 1), 88 + 16 * (i >> 1));
-        Screen.Block(Data.Sprite(Data.Word(0x81B1)), 0x0C, 104);
+            Screen.Block(Data.TitleArt(15 + i), 4 * (i & 1), 88 + 16 * (i >> 1));
+        Screen.Block(Data.TitleArt(19), 0x0C, 104);
         _pal[2] = 0x12;
         _pal[1] = 0x0C;
     }
 
-    /// <summary>7E86: piano key position for a note.</summary>
+    /// <summary>piano key position for a note.</summary>
     static int PianoKey(int note)
     {
         int rr = ((note >> 2) | ((note & 3) << 6)) & 0x3E;
-        int l = (0x40 - rr) | 0xC0;
-        return HudBarAddr | (l & 0xFF);
+        return (0x40 - rr) & 0x3F;
     }
 
-    /// <summary>7DF8: light the piano keys for a title-tune note and animate the dancing Willy.</summary>
+    /// <summary>light the piano keys for a title-tune note and animate the dancing Willy.</summary>
     void ShowNote(int noteA, int noteB)
     {
-        if (_pianoA != 0) { PianoClear(_pianoA); PianoClear(_pianoB); }
+        if (_pianoA >= 0) { PianoClear(_pianoA, PianoRow); PianoClear(_pianoB, PianoRow); }
         _pianoA = PianoKey(noteA);
         int p = _pianoA;
-        FillColumn(ref p, 0xF0); FillColumn(ref p, 0xF0);
+        FillColumn(ref p, PianoRow, 0xF0); FillColumn(ref p, PianoRow, 0xF0);
         _pianoB = PianoKey(noteB);
         p = _pianoB;
-        FillColumn(ref p, 0x0F); FillColumn(ref p, 0x0F);
+        FillColumn(ref p, PianoRow, 0x0F); FillColumn(ref p, PianoRow, 0x0F);
         _dance = (_dance + 2) & 0xFF;
         Screen.Block(Data.Sprite(GameData.WillyFrame((_dance & 7) + 1)), 0x3A, 2);
     }
 
-    /// <summary>7857: the title tune. Sets _flag when a key was pressed.</summary>
+    /// <summary>the title tune. Sets _flag when a key was pressed.</summary>
     IEnumerator<object?> TitleTune()
     {
-        _tunePtr = GameData.TitleTune;
+        int noteIndex = 0;
         while (true)
         {
-            while ((Sound.Check(1) & 0x87) != 4) yield return null;
-            int a = Data[_tunePtr];
-            if (a == 0xFF) { _flag = false; yield break; }
-            _sfx.TitleA.Duration = (_sfx.TitleA.Duration & 0xFF00) | (a >> 1);
-            _sfx.TitleB.Duration = (_sfx.TitleB.Duration & 0xFF00) | (a >> 1);
-            _sfx.TitleA.Period = Data[_tunePtr + 1] << 1;
-            _sfx.TitleB.Period = Data[_tunePtr + 2] << 1;
-            ShowNote(Data[_tunePtr + 1], Data[_tunePtr + 2]);
-            _tunePtr += 3;
+            while (!Sound.IsIdle(SoundChannels.A)) yield return null;
+            if (noteIndex == Data.Music.Title.Length) { _flag = false; yield break; }
+            var note = Data.Music.Title[noteIndex++];
+            _sfx.TitleA.Duration = note.Duration;
+            _sfx.TitleB.Duration = note.Duration;
+            _sfx.TitleA.Period = note.FirstPeriod;
+            _sfx.TitleB.Period = note.SecondPeriod;
+            ShowNote(note.FirstPeriod >> 1, note.SecondPeriod >> 1);
             Play(_sfx.TitleA);
             Play(_sfx.TitleB);
             ScanKeys();
@@ -126,41 +120,34 @@ public sealed partial class MinerGame
         }
     }
 
-    /// <summary>6F1B: the scrolling message. Sets _flag when a key started the game.</summary>
+    /// <summary>the scrolling message. Sets _flag when a key started the game.</summary>
     IEnumerator<object?> Scroller()
     {
-        for (int i = 0; i < 0x3A7; i++)
+        for (int i = 0; i < Data.Visuals.ScrollGlyphs.Length - 0x20; i++)
         {
-            int ix = GameData.ScrollText + i;
             yield return WaitFlyback();
-            Screen.Text(Data.Span(ix, 0x1F), 0xCD41, 0);
+            Screen.TextAt(Data.Visuals.ScrollGlyphs.AsSpan(i, 0x1F), 1, 169, 0);
             CycleTitleColours();
             yield return WaitFlyback();
-            Screen.Text(Data.Span(ix, 0x20), 0xCD40, 0);
+            Screen.TextAt(Data.Visuals.ScrollGlyphs.AsSpan(i, 0x20), 0, 169, 0);
             ScanKeys();
             if (_kAny != 0) { _flag = true; yield break; }
         }
         _flag = false;
     }
 
-    /// <summary>7E53: title colour cycling.</summary>
+    /// <summary>title colour cycling.</summary>
     void CycleTitleColours()
     {
         _cycleStep = (_cycleStep + 1) & 0x0F;
         if (_cycleStep != 0) return;
-        int a = _cycleIndex + 1;
-        if (a == 0x1A) a = 0;
-        _cycleIndex = a;
-        int p = GameData.PaletteCycle + a;
+        var palette = Data.Visuals.TitlePalette;
+        _cycleIndex = (_cycleIndex + 1) % palette.Length;
         for (int i = 0; i < 3; i++)
-        {
-            int v = Data[p++];
-            if (v == 0xFF) { p = GameData.PaletteCycle; v = Data[p++]; }
-            _pal[i] = (byte)v;
-        }
+            _pal[i] = (byte)palette[(_cycleIndex + i) % palette.Length];
     }
 
-    /// <summary>7EAC: fade-in used between demo caverns.</summary>
+    /// <summary>fade-in used between demo caverns.</summary>
     IEnumerator<object?> FadeIn()
     {
         PixelMerge(0x0F);
@@ -173,29 +160,25 @@ public sealed partial class MinerGame
         }
     }
 
-    /// <summary>80B9: collapse each pixel pair in the cavern area to a single pen (the "dissolve" effect).</summary>
+    /// <summary>collapse each pixel pair in the cavern area to a single pen (the "dissolve" effect).</summary>
     void PixelMerge(int mask)
     {
-        int hl = 0xBC00;
-        for (int round = 0; round < 8; round++)
-        {
-            hl += 0x400;
-            for (int n = 0; n < 0x400; n++, hl++)
+        for (int y = 0; y < 128; y++)
+            for (int x = 0; x < 64; x++)
             {
-                int t = Screen[hl];
-                Screen[hl] = (byte)((((t >> 4) * 0x11) | ((t & 15) * 0x11)) & mask);
+                int t = Screen.GetByte(x, y);
+                Screen.SetByte(x, y, (((t >> 4) * 0x11) | ((t & 15) * 0x11)) & mask);
             }
-        }
     }
 
-    /// <summary>7EF3: the game-over sequence (Willy squashed by the Foot) and high-score update.</summary>
+    /// <summary>the game-over sequence (Willy squashed by the Foot) and high-score update.</summary>
     IEnumerator<object?> GameOverSequence()
     {
         yield return WaitFlyback();
         ScreenOn = false;
         _pal[1] = _pal[2] = _pal[3] = 0x14;
         PixelMerge(0);
-        Screen.Text(GameOverText, 0xC1D1, 0x0F);
+        Screen.TextAt(GameOverText, 17, 56, 0x0F);
         ScreenOn = true;
         Play(_sfx.GameOver);
         Screen.Block(Data.Sprite(GameData.FootA), 0x1E, 112);
@@ -209,7 +192,8 @@ public sealed partial class MinerGame
         for (int n = 0; n < 256; n++)
         {
             _pal[2] = (byte)((_pal[2] + 1) & 0x1F);
-            yield return Wait(2);
+            // The recorded palette cycle advances at 120 Hz, between 300 Hz ticks.
+            yield return Wait((n & 1) == 0 ? 2 : 3);
         }
         for (int i = 0; i < 6; i++)
         {

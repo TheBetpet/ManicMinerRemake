@@ -1,13 +1,10 @@
 using System.Text;
-using ManicMiner.Core;
+using ManicMiner.Shared;
 
 namespace ManicMiner.Remake;
 
 /// <summary>
-/// Manic Miner (Amstrad CPC) re-implemented in C#. The logic is a direct translation of the original
-/// program - same physics, timing (a 300 Hz tick, 25 ticks per game frame), screen memory layout and
-/// collision rules - but it is expressed with ordinary objects and fields instead of a 64K memory image,
-/// and nothing is read from the CPC disk image at run time.
+/// Manic Miner implemented with game state, indexed graphics and fixed-step updates.
 /// The program flow is written as coroutines: every <c>yield return null</c> waits for the next 1/300s tick.
 /// </summary>
 public sealed partial class MinerGame : IDisposable
@@ -19,11 +16,29 @@ public sealed partial class MinerGame : IDisposable
     public readonly CpcSound Sound = new();
     readonly Sfx _sfx;
 
-    /// <summary>CPC keyboard matrix, one byte per line, bit set = key down.</summary>
-    public readonly byte[] KeyMatrix = new byte[10];
-    /// <summary>Keys seen at any time since the game last scanned the keyboard, so short taps are not lost between its 12.5 Hz scans.</summary>
-    readonly byte[] _keyLatch = new byte[10];
-    public void LatchKeys() { for (int i = 0; i < 10; i++) _keyLatch[i] |= KeyMatrix[i]; }
+    /// <summary>Currently held game actions.</summary>
+    public GameControls Controls;
+    GameControls _latchedControls;
+    GameControls _observedControls, _pressedControls;
+    bool _pauseAllowed, _paused;
+    /// <summary>Whether gameplay and its audio are paused.</summary>
+    public bool IsPaused
+    {
+        get => _paused;
+        private set { _paused = value; Sound.Paused = value; }
+    }
+    /// <summary>Retain short presses until the next game input scan.</summary>
+    public void LatchControls()
+    {
+        _latchedControls |= Controls;
+        ObserveControls();
+    }
+
+    void ObserveControls()
+    {
+        _pressedControls |= Controls & ~_observedControls;
+        _observedControls = Controls;
+    }
     public bool EscKey;
 
     public bool ScreenOn;
@@ -37,18 +52,17 @@ public sealed partial class MinerGame : IDisposable
     public bool Running { get; private set; }
 
     // game state shared between the title screen, the caverns and the HUD
-    int _raster = 0;                // 670A: 300 Hz interrupt phase 1..6
-    int _levelIndex;                // 6740
-    int _lives = 3;                     // 6786
-    int _demoTimer;                 // 6708: non-zero while the attract-mode demo plays
-    int _bonusLife;                 // 6709: set when the score passes a 10,000 boundary
-    bool _musicOff;                 // 6796
+    int _raster = 0;                // 300 Hz interrupt phase 1..6
+    int _levelIndex;
+    int _lives = 3;
+    int _demoTimer;                 // non-zero while the attract-mode demo plays
+    int _bonusLife;                 // set when the score passes a 10,000 boundary
+    bool _musicOff;
     readonly byte[] _score = Digits(), _hiScore = Digits();
-    int _rnd = 0x5A;
-    int _tunePtr;                   // 69F7
-    // keyboard scan results (OR of the pressed keys inside each mask)
-    byte _kLeft, _kRight, _kJump, _kAny, _kPause, _kAnyPrev;
-    // palette: pen 3..0 as hardware inks (670D..6710); the HUD palette is fixed
+    int _musicIndex;
+    bool _kLeft, _kRight, _kJump;
+    GameControls _kAny, _kAnyPrev;
+    // palette: pen 3..0 as hardware inks; the HUD palette is fixed
     readonly byte[] _pal = new byte[4];
     static readonly byte[] HudPal = { 0x0B, 0x0C, 0x17, 0x14 };
 
@@ -61,8 +75,8 @@ public sealed partial class MinerGame : IDisposable
         Data = data;
         Screen = new Screen(data.Font);
         Levels = new List<LevelData>(levels ?? data.Levels);
-        _sfx = new Sfx(data);
-        Sfx.DefineEnvelopes(data, Sound);
+        _sfx = new Sfx();
+        Sfx.DefineEnvelopes(Sound);
         _itemMask = 0x0F;
         for (int i = 0; i < _guardians.Length; i++) _guardians[i] = new Guardian();
     }
@@ -78,10 +92,22 @@ public sealed partial class MinerGame : IDisposable
         _stack.Push(Main());
     }
 
-    /// <summary>Advance the machine by one 300 Hz tick (the CPC raster interrupt).</summary>
+    /// <summary>Advance the game by one fixed 300 Hz tick.</summary>
     public void Tick()
     {
         if (!Running || _finished) return;
+        ObserveControls();
+        GameControls pressed = _pressedControls;
+        _pressedControls = GameControls.None;
+        if (_pauseAllowed)
+        {
+            const GameControls resume = GameControls.Left | GameControls.Right | GameControls.Confirm |
+                                        GameControls.AlternateConfirm | GameControls.MusicGroupOne |
+                                        GameControls.MusicGroupTwo;
+            if ((pressed & GameControls.Pause) != 0) IsPaused = !IsPaused;
+            else if (IsPaused && ((pressed & resume) != 0 || EscKey)) IsPaused = false;
+            if (IsPaused) { _latchedControls = GameControls.None; return; }
+        }
         Time++;
         _raster = _raster == 6 ? 1 : _raster + 1;
         Sound.Step(1.0 / TicksPerSecond);
@@ -113,35 +139,21 @@ public sealed partial class MinerGame : IDisposable
         if (!ScreenOn) Array.Fill(argb, 0xFF000000u | Cpc.Hw[Cpc.FwToHw[BorderInk % 27]]);
     }
 
-    // ---- keyboard -----------------------------------------------------------------------------
-    // Which keys do what: five groups of CPC keyboard-matrix masks (one byte per matrix line).
-    static readonly byte[][] KeyMasks =
-    {
-        new byte[] { 0x00, 0x01, 0x00, 0x04, 0x04, 0x04, 0x08, 0x04, 0x08, 0x04 },   // left
-        new byte[] { 0x02, 0x00, 0x02, 0x08, 0x08, 0x08, 0x04, 0x08, 0x00, 0x08 },   // right
-        new byte[] { 0x01, 0x02, 0xE0, 0xC0, 0xC0, 0xC0, 0xC0, 0xC0, 0x80, 0x30 },   // jump
-        new byte[] { 0x00, 0x00, 0x0C, 0x30, 0x30, 0x30, 0x00, 0x00, 0x00, 0x00 },   // any key / music toggle
-        new byte[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x30, 0x30, 0x20, 0x00 },   // pause
-    };
-
-    byte ScanGroup(int g)
-    {
-        int c = 0;
-        for (int k = 0; k < 10; k++) c |= (KeyMatrix[k] | _keyLatch[k]) & KeyMasks[g][k];
-        return (byte)c;
-    }
-
-    /// <summary>76C7: read the keyboard.</summary>
     void ScanKeys()
     {
-        _kLeft = ScanGroup(0); _kRight = ScanGroup(1); _kJump = ScanGroup(2); _kAny = ScanGroup(3); _kPause = ScanGroup(4);
-        Array.Clear(_keyLatch);
+        var controls = Controls | _latchedControls;
+        _kLeft = (controls & GameControls.Left) != 0;
+        _kRight = (controls & GameControls.Right) != 0;
+        _kJump = (controls & GameControls.Jump) != 0;
+        _kAny = controls & (GameControls.Confirm | GameControls.AlternateConfirm |
+                            GameControls.MusicGroupOne | GameControls.MusicGroupTwo);
+        _latchedControls = GameControls.None;
     }
 
     // ---- sound -----------------------------------------------------------------------------------
     void Play(SoundBlock b) => b.PlayOn(Sound);
 
-    // ---- main flow (6ED0) --------------------------------------------------------------------------
+    // ---- main flow --------------------------------------------------------------------------
     IEnumerator<object?> Main()
     {
         if (TestLevel != null) { yield return RunTestPlay(); yield break; }
@@ -155,7 +167,7 @@ public sealed partial class MinerGame : IDisposable
             yield return WaitFlyback();
             ScreenOn = false;
             for (int i = 0; i < 4; i++) _pal[i] = HudPal[i];
-            _musicOff = false; _levelIndex = 0; _pianoA = 0;
+            _musicOff = false; _levelIndex = 0; _pianoA = -1;
             Screen.Clear();
             DrawTitleScreen();
             DrawHudBackground();
@@ -164,7 +176,7 @@ public sealed partial class MinerGame : IDisposable
             bool start = _flag;
             if (!start)
             {
-                PianoClear(_pianoA); PianoClear(_pianoB);
+                PianoClear(_pianoA, PianoRow); PianoClear(_pianoB, PianoRow);
                 yield return Scroller();
                 start = _flag;
             }

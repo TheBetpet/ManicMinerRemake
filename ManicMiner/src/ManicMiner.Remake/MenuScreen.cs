@@ -1,4 +1,4 @@
-using ManicMiner.Core;
+using ManicMiner.Shared;
 
 namespace ManicMiner.Remake;
 
@@ -10,15 +10,17 @@ public static class MenuScreen
         uint bg = 0xFF000080, fg = 0xFFFFFF00, dim = 0xFFC0C0C0, sel = 0xFFFFFFFF;
         Array.Fill(argb, bg);
         Text(data, argb, title, (Cpc.Width - title.Length * 8) / 2, 12, fg);
-        int visible = 14, first = Math.Clamp(selected - visible / 2, 0, Math.Max(0, items.Count - visible));
+        const int firstRow = 40, rowSpacing = 12, glyphHeight = 8, footerOffset = 16;
+        int visible = (Cpc.Height - footerOffset - firstRow - glyphHeight) / rowSpacing + 1;
+        int first = Math.Clamp(selected - visible / 2, 0, Math.Max(0, items.Count - visible));
         for (int i = 0; i < visible && first + i < items.Count; i++)
         {
-            int idx = first + i, y = 40 + i * 12;
+            int idx = first + i, y = firstRow + i * rowSpacing;
             string s = (idx == selected ? "> " : "  ") + items[idx];
             if (s.Length > Cpc.Width / 8 - 1) s = s[..(Cpc.Width / 8 - 1)];
             Text(data, argb, s, 8, y, idx == selected ? sel : dim);
         }
-        Text(data, argb, footer, 8, Cpc.Height - 16, fg);
+        Text(data, argb, footer, 8, Cpc.Height - footerOffset, fg);
     }
 
     static void Text(GameData d, uint[] argb, string s, int x, int y, uint colour)

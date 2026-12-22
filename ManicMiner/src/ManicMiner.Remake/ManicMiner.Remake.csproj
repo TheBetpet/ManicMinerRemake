@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ManicMiner.Core\ManicMiner.Core.csproj" />
+    <ProjectReference Include="..\ManicMiner.Shared\ManicMiner.Shared.csproj" />
   </ItemGroup>
 
 </Project>

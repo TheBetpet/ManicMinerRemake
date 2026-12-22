@@ -19,3 +19,25 @@
 /home/sgodrich/RiderProjects/Manic Miner/ManicMiner/verify/ManicMiner.Verify/bin/Debug/net8.0/ManicMiner.Remake.dll
 /home/sgodrich/RiderProjects/Manic Miner/ManicMiner/verify/ManicMiner.Verify/bin/Debug/net8.0/ManicMiner.Remake.pdb
 /home/sgodrich/RiderProjects/Manic Miner/ManicMiner/verify/ManicMiner.Verify/obj/Debug/net8.0/ManicMiner.Verify.sourcelink.json
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\bin\Debug\net8.0\ManicMiner.Verify.exe
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\bin\Debug\net8.0\ManicMiner.Verify.deps.json
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\bin\Debug\net8.0\ManicMiner.Verify.runtimeconfig.json
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\bin\Debug\net8.0\ManicMiner.Verify.runtimeconfig.dev.json
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\bin\Debug\net8.0\ManicMiner.Verify.dll
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\bin\Debug\net8.0\ManicMiner.Verify.pdb
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\bin\Debug\net8.0\ManicMiner.Remake.dll
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\bin\Debug\net8.0\ManicMiner.Shared.dll
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\bin\Debug\net8.0\ManicMiner.Remake.pdb
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\bin\Debug\net8.0\ManicMiner.Shared.pdb
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\obj\Debug\net8.0\ManicMiner.Verify.csproj.AssemblyReference.cache
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\obj\Debug\net8.0\ManicMiner.Verify.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\obj\Debug\net8.0\ManicMiner.Verify.AssemblyInfoInputs.cache
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\obj\Debug\net8.0\ManicMiner.Verify.AssemblyInfo.cs
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\obj\Debug\net8.0\ManicMiner.Verify.csproj.CoreCompileInputs.cache
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\obj\Debug\net8.0\ManicMiner.Verify.sourcelink.json
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\obj\Debug\net8.0\ManicMin.0A1F6395.Up2Date
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\obj\Debug\net8.0\ManicMiner.Verify.dll
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\obj\Debug\net8.0\refint\ManicMiner.Verify.dll
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\obj\Debug\net8.0\ManicMiner.Verify.pdb
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\obj\Debug\net8.0\ManicMiner.Verify.genruntimeconfig.cache
+C:\Users\sgodrich\RiderProjects\ManicMinerRemake\ManicMiner\verify\ManicMiner.Verify\obj\Debug\net8.0\ref\ManicMiner.Verify.dll

@@ -1,8 +1,8 @@
 {
-  "version": 3,
+  "version": 4,
   "targets": {
     "net8.0": {
-      "MonoGame.Framework.DesktopGL/3.8.5.1": {
+      "MonoGame.Framework.DesktopGL/3.8.6.1": {
         "type": "package",
         "dependencies": {
           "MonoGame.Library.OpenAL": "1.24.3.4",
@@ -136,36 +136,36 @@
           "lib/netcoreapp2.0/_._": {}
         }
       },
-      "ManicMiner.Core/1.0.0": {
-        "type": "project",
-        "framework": ".NETCoreApp,Version=v8.0",
-        "compile": {
-          "bin/placeholder/ManicMiner.Core.dll": {}
-        },
-        "runtime": {
-          "bin/placeholder/ManicMiner.Core.dll": {}
-        }
-      },
       "ManicMiner.Remake/1.0.0": {
         "type": "project",
         "framework": ".NETCoreApp,Version=v8.0",
         "dependencies": {
-          "ManicMiner.Core": "1.0.0"
+          "ManicMiner.Shared": "1.0.0"
         },
         "compile": {
           "bin/placeholder/ManicMiner.Remake.dll": {}
         },
         "runtime": {
           "bin/placeholder/ManicMiner.Remake.dll": {}
+        }
+      },
+      "ManicMiner.Shared/1.0.0": {
+        "type": "project",
+        "framework": ".NETCoreApp,Version=v8.0",
+        "compile": {
+          "bin/placeholder/ManicMiner.Shared.dll": {}
+        },
+        "runtime": {
+          "bin/placeholder/ManicMiner.Shared.dll": {}
         }
       }
     }
   },
   "libraries": {
-    "MonoGame.Framework.DesktopGL/3.8.5.1": {
-      "sha512": "za6tOSYT2xpks932wU/WcpPu2xkUyKwn251gkRuiJ/3XPZBdwds7RPXRhtcrZGnZ2jtjtwh4upRLd+EGrrWtFw==",
+    "MonoGame.Framework.DesktopGL/3.8.6.1": {
+      "sha512": "jhwekPAUveWBg+qq1hMco0Hc/HKjm65ebEFJAa4BOWVhFEhmQABH0Pmza+/FcVa1PyKo0l0/GLJYPD5Ku+V63A==",
       "type": "package",
-      "path": "monogame.framework.desktopgl/3.8.5.1",
+      "path": "monogame.framework.desktopgl/3.8.6.1",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
@@ -174,7 +174,7 @@
         "build/MonoGame.Framework.DesktopGL.targets",
         "lib/net8.0/MonoGame.Framework.dll",
         "lib/net8.0/MonoGame.Framework.xml",
-        "monogame.framework.desktopgl.3.8.5.1.nupkg.sha512",
+        "monogame.framework.desktopgl.3.8.6.1.nupkg.sha512",
         "monogame.framework.desktopgl.nuspec"
       ]
     },
@@ -304,44 +304,51 @@
         "version.txt"
       ]
     },
-    "ManicMiner.Core/1.0.0": {
-      "type": "project",
-      "path": "../ManicMiner.Core/ManicMiner.Core.csproj",
-      "msbuildProject": "../ManicMiner.Core/ManicMiner.Core.csproj"
-    },
     "ManicMiner.Remake/1.0.0": {
       "type": "project",
       "path": "../ManicMiner.Remake/ManicMiner.Remake.csproj",
       "msbuildProject": "../ManicMiner.Remake/ManicMiner.Remake.csproj"
+    },
+    "ManicMiner.Shared/1.0.0": {
+      "type": "project",
+      "path": "../ManicMiner.Shared/ManicMiner.Shared.csproj",
+      "msbuildProject": "../ManicMiner.Shared/ManicMiner.Shared.csproj"
     }
   },
   "projectFileDependencyGroups": {
     "net8.0": [
-      "ManicMiner.Core >= 1.0.0",
       "ManicMiner.Remake >= 1.0.0",
+      "ManicMiner.Shared >= 1.0.0",
       "MonoGame.Framework.DesktopGL >= 3.8.*"
     ]
   },
   "packageFolders": {
-    "/home/sgodrich/.nuget/packages/": {}
+    "C:\\Users\\sgodrich\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/sgodrich/RiderProjects/Manic Miner/ManicMiner/src/ManicMiner.Game/ManicMiner.Game.csproj",
+      "projectUniqueName": "C:\\Users\\sgodrich\\RiderProjects\\ManicMinerRemake\\ManicMiner\\src\\ManicMiner.Game\\ManicMiner.Game.csproj",
       "projectName": "ManicMiner.Game",
-      "projectPath": "/home/sgodrich/RiderProjects/Manic Miner/ManicMiner/src/ManicMiner.Game/ManicMiner.Game.csproj",
-      "packagesPath": "/home/sgodrich/.nuget/packages/",
-      "outputPath": "/home/sgodrich/RiderProjects/Manic Miner/ManicMiner/src/ManicMiner.Game/obj/",
+      "projectPath": "C:\\Users\\sgodrich\\RiderProjects\\ManicMinerRemake\\ManicMiner\\src\\ManicMiner.Game\\ManicMiner.Game.csproj",
+      "packagesPath": "C:\\Users\\sgodrich\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\sgodrich\\RiderProjects\\ManicMinerRemake\\ManicMiner\\src\\ManicMiner.Game\\obj\\",
       "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      ],
       "configFilePaths": [
-        "/home/sgodrich/.nuget/NuGet/NuGet.Config"
+        "C:\\Users\\sgodrich\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
         "net8.0"
       ],
       "sources": {
-        "/usr/share/dotnet/library-packs": {},
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+        "C:\\Program Files\\dotnet\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -349,11 +356,11 @@
           "framework": "net8.0",
           "targetAlias": "net8.0",
           "projectReferences": {
-            "/home/sgodrich/RiderProjects/Manic Miner/ManicMiner/src/ManicMiner.Core/ManicMiner.Core.csproj": {
-              "projectPath": "/home/sgodrich/RiderProjects/Manic Miner/ManicMiner/src/ManicMiner.Core/ManicMiner.Core.csproj"
+            "C:\\Users\\sgodrich\\RiderProjects\\ManicMinerRemake\\ManicMiner\\src\\ManicMiner.Remake\\ManicMiner.Remake.csproj": {
+              "projectPath": "C:\\Users\\sgodrich\\RiderProjects\\ManicMinerRemake\\ManicMiner\\src\\ManicMiner.Remake\\ManicMiner.Remake.csproj"
             },
-            "/home/sgodrich/RiderProjects/Manic Miner/ManicMiner/src/ManicMiner.Remake/ManicMiner.Remake.csproj": {
-              "projectPath": "/home/sgodrich/RiderProjects/Manic Miner/ManicMiner/src/ManicMiner.Remake/ManicMiner.Remake.csproj"
+            "C:\\Users\\sgodrich\\RiderProjects\\ManicMinerRemake\\ManicMiner\\src\\ManicMiner.Shared\\ManicMiner.Shared.csproj": {
+              "projectPath": "C:\\Users\\sgodrich\\RiderProjects\\ManicMinerRemake\\ManicMiner\\src\\ManicMiner.Shared\\ManicMiner.Shared.csproj"
             }
           }
         }
@@ -368,7 +375,7 @@
         "auditLevel": "low",
         "auditMode": "direct"
       },
-      "SdkAnalysisLevel": "10.0.100"
+      "SdkAnalysisLevel": "11.0.100"
     },
     "frameworks": {
       "net8.0": {
@@ -394,11 +401,19 @@
         "downloadDependencies": [
           {
             "name": "Microsoft.AspNetCore.App.Ref",
-            "version": "[8.0.31, 8.0.31]"
+            "version": "[8.0.34, 8.0.34]"
           },
           {
-            "name": "Microsoft.NETCore.App.Host.linux-x64",
-            "version": "[8.0.31, 8.0.31]"
+            "name": "Microsoft.NETCore.App.Host.win-x64",
+            "version": "[8.0.34, 8.0.34]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Ref",
+            "version": "[8.0.34, 8.0.34]"
+          },
+          {
+            "name": "Microsoft.WindowsDesktop.App.Ref",
+            "version": "[8.0.34, 8.0.34]"
           }
         ],
         "frameworkReferences": {
@@ -406,7 +421,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/10.0.112/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.101/PortableRuntimeIdentifierGraph.json"
       }
     }
   }

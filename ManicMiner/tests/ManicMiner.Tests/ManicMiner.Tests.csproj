@@ -10,7 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\ManicMiner.Core\ManicMiner.Core.csproj" />
+    <ProjectReference Include="..\..\src\ManicMiner.Game\ManicMiner.Game.csproj" />
     <ProjectReference Include="..\..\src\ManicMiner.Remake\ManicMiner.Remake.csproj" />
   </ItemGroup>
 

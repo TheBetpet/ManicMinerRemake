@@ -1,4 +1,6 @@
-using ManicMiner.Core;
+using ManicMiner.Shared;
+using ManicMiner.Input;
+using ManicMiner.Audio;
 using ManicMiner.Remake;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
@@ -69,7 +71,12 @@ public sealed class Game1 : Microsoft.Xna.Framework.Game
             _audio = new DynamicSoundEffectInstance(AudioRate, AudioChannels.Mono);
             _audio.Play(); _engine.Sound.CaptureRate = AudioRate;
         }
-        catch (Exception) { _audio = null; }
+        catch (Exception ex)
+        {
+            _audio?.Dispose();
+            _audio = null;
+            Console.Error.WriteLine($"Audio unavailable: {ex.Message}");
+        }
     }
 
     void StartGame(List<LevelData>? levels, LevelData? test = null)
@@ -108,20 +115,15 @@ public sealed class Game1 : Microsoft.Xna.Framework.Game
         if (_inMenu) { UpdateMenu(ks); _prevKs = ks; return; }
         if (_packs.Count > 0 && _levelFile == null && ks.IsKeyDown(Keys.F9) && _prevKs.IsKeyUp(Keys.F9)) { _prevKs = ks; OpenMenu(); return; }
         _prevKs = ks;
-        if (_waitRelease) { if (ks.GetPressedKeys().Length == 0) _waitRelease = false; Array.Clear(_engine.KeyMatrix); }
-        else CpcKeyboard.Fill(ks, _engine.KeyMatrix);
+        if (_waitRelease) { if (ks.GetPressedKeys().Length == 0) _waitRelease = false; _engine.Controls = GameControls.None; }
+        else _engine.Controls = GameKeyboard.Read(ks);
         _engine.EscKey = ks.IsKeyDown(Keys.Escape);
         if (_levelFile != null && (_engine.TestPlayEnded || !_engine.Running)) { Exit(); return; }
 
-        _engine.LatchKeys();
+        _engine.LatchControls();
         _engine.Advance(MinerGame.TicksPerSecond / 60);
 
-        if (_audio != null && _audio.PendingBufferCount < 4)
-        {
-            _engine.Sound.Render(_samples, _samples.Length, AudioRate);
-            Buffer.BlockCopy(_samples, 0, _bytes, 0, _bytes.Length);
-            _audio.SubmitBuffer(_bytes);
-        }
+        if (_audio != null) GameAudio.Update(_audio, _engine, _samples, _bytes, AudioRate);
         base.Update(gameTime);
     }
 
